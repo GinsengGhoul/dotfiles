@@ -17,7 +17,7 @@ return {
         border = '#a1b5b1',
         brown = '#504945',
         white = '#f8f8f0',
-        grey = '#2E2E2E',
+        grey = '#848079',
         black = '#000000',
         pink = '#F76C7C',
         green = '#A2E57B',

@@ -13,7 +13,7 @@ cyan    = '#50B1C2'  #'#46A6B7'  #'#00AAAA'
 white   = '#D7D7D7'  #'#B7B7B7'  #'#AAAAAA'
 
 [colors.bright]
-black   = '#2E2E2E'  #'#070707'  #'#000000'
+black   = '#848079'  #'#070707'  #'#808080'
 red     = '#F76C7C'  #'#B05279'  #'#FF0000'
 green   = '#A2E57B'  #'#B4D273'  #'#00FF00'
 yellow  = '#E3D367'  #'#E5B567'  #'#FFFF00'
