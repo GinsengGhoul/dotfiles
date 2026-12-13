@@ -1,7 +1,8 @@
 return {
 	"stevearc/conform.nvim",
 	enabled = true,
-	event = { "BufWritePre" },
+	--event = { "BufWritePre" },
+	event = { "BufReadPre" },
 	cmd = { "ConformInfo" },
 	-- This will provide type hinting with LuaLS
 	---@module "conform"
@@ -27,12 +28,12 @@ return {
 			lsp_format = "fallback",
 		},
 		-- Set up format-on-save
-		format_on_save = function(bufnr)
-			-- Only format if the file has an extension
-			if vim.api.nvim_buf_get_name(bufnr):match("%.[^./\\]+$") then
-				return { timeout_ms = 500 }
-			end
-		end,
+		--		format_on_save = function(bufnr)
+		--			-- Only format if the file has an extension
+		--			if vim.api.nvim_buf_get_name(bufnr):match("%.[^./\\]+$") then
+		--				return { timeout_ms = 500 }
+		--			end
+		--		end,
 		-- Customize formatters
 		formatters = {
 			autopep8 = {
@@ -42,10 +43,36 @@ return {
 				},
 			},
 			["clang-format"] = {
-				-- We use prepend to override any local .clang-format files
-				prepend_args = {
-					"--style={BasedOnStyle: LLVM, ColumnLimit: 100, AllowShortIfStatementsOnASingleLine: Always, BreakBeforeBraces: Custom, BraceWrapping: { AfterControlStatement: false, AfterFunction: false, AfterStruct: false, BeforeElse: true }, IndentPPDirectives: BeforeHash}",
-				},
+				-- Use Neovim's built-in vim.fs.root to safely locate the project root directory
+				cwd = function(self, ctx)
+					return vim.fs.root(ctx.buf, { ".clang-format", "_clang-format" }) or ctx.dirname
+				end,
+				prepend_args = function(self, ctx)
+					-- 1. Check if a local .clang-format file exists in the project tree
+					local local_config = vim.fs.find({ ".clang-format", "_clang-format" }, {
+						path = ctx.dirname,
+						upward = true,
+						stop = vim.uv.os_homedir(),
+					})
+
+					-- If a local config exists, instruct clang-format to use the file style
+					if #local_config > 0 then
+						return { "--style=file" }
+					end
+
+					-- Language-specific fallback styles if no .clang-format is found in the project
+					local ft = vim.bo[ctx.buf].filetype
+					if ft == "json" then
+						return { "--style={BasedOnStyle: LLVM, ColumnLimit: 0}" }
+					elseif ft == "cpp" or ft == "c" or ft == "objc" then
+						return {
+							"--style={BasedOnStyle: LLVM, ColumnLimit: 100, AllowShortIfStatementsOnASingleLine: Always, BreakBeforeBraces: Custom, BraceWrapping: { AfterControlStatement: false, AfterFunction: false, AfterStruct: false, BeforeElse: true }, IndentPPDirectives: BeforeHash, PointerAlignment: Left}",
+						}
+					else
+						-- Generic fallback for java, proto, cs, etc.
+						return { "--style=LLVM" }
+					end
+				end,
 			},
 			shfmt = {
 				prepend_args = { "--simplify", "--indent", "2" },
